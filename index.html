@@ -66,6 +66,14 @@
   .act.ok{background:var(--ok);color:#fff}
   .act.back{background:#eef0f3;color:#3b4555}
   .act:disabled{opacity:.5;cursor:default}
+  .meta button.del{border:0;background:#fdeaea;color:#b42323;border-radius:7px;padding:6px 12px;font-weight:700}
+  .dlg{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:360px}
+  .dlg b{display:block;font-size:17px;margin-bottom:8px}
+  .dlg p{margin:0 0 18px;color:var(--sub);font-size:15px;word-break:break-word}
+  .dlg .row{display:flex;gap:8px}
+  .dlg button{flex:1;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer;background:#eef0f3;color:#3b4555}
+  .dlg button.yes{background:#b42323;color:#fff}
+  .dlg button:disabled{opacity:.5;cursor:default}
   .item.is-done{opacity:.92}
   .doneat{color:var(--ok);font-weight:600}
   .empty{text-align:center;color:var(--sub);padding:40px 0}
@@ -120,6 +128,14 @@
   <div class="nav">
     <button id="mPrev">이전</button><span id="mPos"></span><button id="mNext">다음</button>
     <button id="mClose">닫기</button>
+  </div>
+</div>
+
+<div class="modal" id="delModal">
+  <div class="dlg" role="dialog" aria-labelledby="delTitle">
+    <b id="delTitle">정말 삭제할까요?</b>
+    <p id="delText"></p>
+    <div class="row"><button id="delNo">취소</button><button class="yes" id="delYes">삭제</button></div>
   </div>
 </div>
 
@@ -284,7 +300,8 @@ function renderList(){
         ${r.photos.length?`<button data-photos="${esc(r.photos.join(','))}">사진 ${r.photos.length}장</button>`:''}
         ${r.done?`<span class="doneat">조치완료 ${esc(r.doneAt)}</span>`:''}
         ${r.done?`<button class="act back" data-done="0" data-no="${esc(r.no)}">되돌리기</button>`
-                :`<button class="act ok" data-done="1" data-no="${esc(r.no)}">조치완료</button>`}</div>
+                :`<button class="act ok" data-done="1" data-no="${esc(r.no)}">조치완료</button>`}
+        <button class="del" data-del="${esc(r.no)}">삭제</button></div>
     </div>`).join('') : `<div class="empty">${mode==='done'?'조치 완료된 내역이 없습니다.':'접수 내역이 없습니다.'}</div>`;
 }
 ['#fType','#fSort'].forEach(s=>$(s).addEventListener('change',renderList));
@@ -303,6 +320,27 @@ $('#list').addEventListener('click', e=>{
     })
     .catch(err=>{ alert((err&&err.message)||'처리하지 못했습니다.'); loadList(); });
 });
+
+/* 삭제 (시트에는 남고 목록에서만 숨김) */
+let delNoTarget = null;
+$('#list').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  const r = listData.find(x=>x.no===b.dataset.del); if(!r) return;
+  delNoTarget = r.no;
+  $('#delText').textContent = `${r.location} · ${r.type} (No. ${r.no}, ${r.name})`;
+  $('#delModal').classList.add('on');
+});
+function closeDel(){ $('#delModal').classList.remove('on'); delNoTarget = null; }
+$('#delNo').onclick = closeDel;
+$('#delYes').onclick = ()=>{
+  const no = delNoTarget; if(!no) return;
+  const y = $('#delYes'), n = $('#delNo');
+  y.disabled = n.disabled = true; y.textContent = '삭제 중…';
+  apiPost({action:'delete', no})
+    .then(()=>{ listData = listData.filter(x=>x.no!==no); updateCounts(); renderList(); })
+    .catch(err=>{ alert((err&&err.message)||'삭제하지 못했습니다.'); loadList(); })
+    .finally(()=>{ y.disabled = n.disabled = false; y.textContent = '삭제'; closeDel(); });
+};
 
 /* 사진 보기 */
 let mList=[], mIdx=0;
