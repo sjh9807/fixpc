@@ -84,6 +84,19 @@
   .dlg button.yes{background:#b42323;color:#fff}
   .dlg button:disabled{opacity:.5;cursor:default}
   .item.is-done{opacity:.92}
+  .item{display:flex;gap:4px;padding-left:6px}
+  .item .body{flex:1;min-width:0}
+  .item.is-sel{border-color:var(--pri);background:#f6f9ff}
+  .pick{display:flex;justify-content:center;width:36px;flex:0 0 36px;padding-top:5px;cursor:pointer}
+  .pick input,.all input{width:22px;height:22px;margin:0;accent-color:var(--pri);cursor:pointer}
+  .all{display:flex;align-items:center;gap:11px;width:fit-content;padding:4px 14px 12px;font-size:14px;font-weight:600;cursor:pointer}
+  .bulk{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:728px;margin:0 auto;z-index:5;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px rgba(10,14,22,.3)}
+  .bulk b{flex:1 1 auto}
+  .bulk button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#39445a;color:#fff}
+  .bulk button.ok{background:var(--ok)}
+  .bulk button.del{background:#b42323}
+  main.picking{padding-bottom:150px}
   .doneat{color:var(--ok);font-weight:600}
   .empty{text-align:center;color:var(--sub);padding:40px 0}
   .modal{position:fixed;inset:0;background:rgba(10,14,22,.85);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10;padding:16px}
@@ -128,9 +141,26 @@
       <input type="text" id="fText" placeholder="이름·위치·내용 검색">
     </div>
     <div class="bar"><div class="count" id="listCount"></div><button class="xls" id="xlsBtn" disabled>엑셀 다운로드</button></div>
+    <label class="all hidden" id="allRow"><input type="checkbox" id="allChk">전체 선택</label>
     <div id="list"><div class="empty">불러오는 중…</div></div>
   </section>
 </main>
+
+<div class="bulk hidden" id="bulkBar">
+  <b id="bulkCount"></b>
+  <button class="ok" id="bulkOk" data-bulk="done">조치완료</button>
+  <button id="bulkBack" data-bulk="back">되돌리기</button>
+  <button class="del" data-bulk="del">삭제</button>
+  <button id="bulkClear">선택 해제</button>
+</div>
+
+<div class="modal" id="bulkModal">
+  <div class="dlg" role="dialog" aria-labelledby="bulkTitle">
+    <b id="bulkTitle"></b>
+    <p id="bulkText" style="white-space:pre-line;max-height:40vh;overflow:auto"></p>
+    <div class="row"><button id="bulkNo">취소</button><button id="bulkYes"></button></div>
+  </div>
+</div>
 
 <div class="modal" id="modal">
   <img id="mImg" alt="첨부 사진">
@@ -182,6 +212,7 @@ async function apiPost(body){
 let devices = [];
 let listData = [];
 let shownRows = [];
+let picked = new Set();
 let mode = 'list';
 let uid = 0;
 
@@ -312,10 +343,13 @@ function renderList(){
     (!q || [r.name,r.location,r.detail,r.symptom,r.no].join(' ').toLowerCase().includes(q)));
   if($('#fSort').value==='loc') rows = rows.slice().sort((a,b)=>a.location.localeCompare(b.location,'ko',{numeric:true}));
   shownRows = rows;
+  picked = new Set(rows.map(r=>r.no).filter(no=>picked.has(no)));
   $('#xlsBtn').disabled = !rows.length;
   $('#listCount').textContent = `총 ${rows.length}건`;
   $('#list').innerHTML = rows.length ? rows.map(r=>`
-    <div class="item ${r.done?'is-done':''}">
+    <div class="item ${r.done?'is-done':''} ${picked.has(r.no)?'is-sel':''}">
+      <label class="pick"><input type="checkbox" data-pick="${esc(r.no)}" aria-label="No. ${esc(r.no)} 선택" ${picked.has(r.no)?'checked':''}></label>
+      <div class="body">
       <div class="top info"><span>${esc(r.name)}</span><span class="t">${esc(r.type)}</span><span>${esc(r.location)}</span><span>${esc(r.symptom)}</span></div>
       <div class="detail">${esc(r.detail)}</div>
       <div class="meta"><span>${esc(String(r.date).slice(0,10))}</span><span>No. ${esc(r.no)}</span>
@@ -324,10 +358,79 @@ function renderList(){
         ${r.done?`<button class="act back" data-done="0" data-no="${esc(r.no)}">되돌리기</button>`
                 :`<button class="act ok" data-done="1" data-no="${esc(r.no)}">조치완료</button>`}
         <button class="del" data-del="${esc(r.no)}">삭제</button></div>
+      </div>
     </div>`).join('') : `<div class="empty">${mode==='done'?'조치 완료된 내역이 없습니다.':'접수 내역이 없습니다.'}</div>`;
+  updateBulk();
 }
-['#fType','#fSort'].forEach(s=>$(s).addEventListener('change',renderList));
-$('#fText').addEventListener('input',renderList);
+function updateBulk(){
+  const n = picked.size, onList = !$('#listView').classList.contains('hidden');
+  $('#allRow').classList.toggle('hidden', !shownRows.length);
+  $('#allChk').checked = n>0 && n===shownRows.length;
+  $('#allChk').indeterminate = n>0 && n<shownRows.length;
+  $('#bulkBar').classList.toggle('hidden', !n || !onList);
+  document.querySelector('main').classList.toggle('picking', n>0 && onList);
+  $('#bulkCount').textContent = `${n}건 선택`;
+  $('#bulkOk').classList.toggle('hidden', mode==='done');
+  $('#bulkBack').classList.toggle('hidden', mode!=='done');
+}
+['#fType','#fSort'].forEach(s=>$(s).addEventListener('change',()=>{ picked.clear(); renderList(); }));
+$('#fText').addEventListener('input',()=>{ picked.clear(); renderList(); });
+
+/* 다중 선택 */
+$('#list').addEventListener('change', e=>{
+  const c = e.target.closest('[data-pick]'); if(!c) return;
+  c.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick);
+  c.closest('.item').classList.toggle('is-sel', c.checked);
+  updateBulk();
+});
+$('#allChk').onchange = e=>{
+  picked = new Set(e.target.checked ? shownRows.map(r=>r.no) : []);
+  renderList();
+};
+$('#bulkClear').onclick = ()=>{ picked.clear(); renderList(); };
+
+const BULK = {
+  done: {label:'조치완료', ask:'조치완료 처리할까요?', body: no=>({action:'setDone', no, done:true})},
+  back: {label:'되돌리기', ask:'접수 현황으로 되돌릴까요?', body: no=>({action:'setDone', no, done:false})},
+  del:  {label:'삭제', ask:'삭제할까요?', body: no=>({action:'delete', no})},
+};
+let bulkJob = null;
+$('#bulkBar').addEventListener('click', e=>{
+  const b = e.target.closest('[data-bulk]'); if(!b) return;
+  const rows = shownRows.filter(r=>picked.has(r.no)); if(!rows.length) return;
+  bulkJob = {kind: b.dataset.bulk, nos: rows.map(r=>r.no)};
+  $('#bulkTitle').textContent = `${rows.length}건을 ${BULK[bulkJob.kind].ask}`;
+  $('#bulkText').textContent = rows.map(r=>`No. ${r.no}  ${r.location} · ${r.type}`).join('\n');
+  $('#bulkYes').textContent = BULK[bulkJob.kind].label;
+  $('#bulkYes').className = bulkJob.kind==='del' ? 'yes' : 'save';
+  $('#bulkModal').classList.add('on');
+});
+function closeBulk(){ $('#bulkModal').classList.remove('on'); bulkJob = null; }
+$('#bulkNo').onclick = closeBulk;
+$('#bulkYes').onclick = async ()=>{
+  if(!bulkJob) return;
+  const {kind, nos} = bulkJob, y = $('#bulkYes'), n = $('#bulkNo');
+  y.disabled = n.disabled = true;
+  const failed = [];
+  for(let i=0;i<nos.length;i++){
+    y.textContent = `${i+1}/${nos.length} 처리 중…`;
+    try{
+      const r = await apiPost(BULK[kind].body(nos[i]));
+      if(kind==='del') listData = listData.filter(x=>x.no!==nos[i]);
+      else{
+        const row = listData.find(x=>x.no===nos[i]);
+        if(row){ row.done = r.done; row.doneAt = r.doneAt; }
+      }
+    }catch(err){ failed.push(nos[i]); }
+  }
+  y.disabled = n.disabled = false;
+  closeBulk();
+  picked.clear(); updateCounts(); renderList();
+  if(failed.length){
+    alert(`${nos.length}건 중 ${failed.length}건을 처리하지 못했습니다.\nNo. ${failed.join(', ')}\n목록을 확인하고 다시 시도해 주세요.`);
+    loadList();
+  }
+};
 
 /* 엑셀 다운로드 — 화면에 보이는 목록을 브라우저에서 바로 .xlsx로 만듦 (외부 라이브러리 없음) */
 function xlsxBlob(table, widths){
@@ -467,7 +570,9 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
   $('#formView').classList.toggle('hidden', t.dataset.tab!=='form');
   $('#listView').classList.toggle('hidden', t.dataset.tab==='form');
+  picked.clear();
   if(t.dataset.tab!=='form'){ mode = t.dataset.tab; renderList(); loadList(); }
+  else updateBulk();
 });
 
 devices = [newDevice()];
