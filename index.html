@@ -4,11 +4,339 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>영신초 정보기기 수리 접수</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbwQIBM73kmS3s4eDiF_zzo4s0_PDygxAAQ6UQU6TLVI96g7ctSnLPJy3h_ko1GjmwKeng/exec">
-<script>location.replace("https://script.google.com/macros/s/AKfycbwQIBM73kmS3s4eDiF_zzo4s0_PDygxAAQ6UQU6TLVI96g7ctSnLPJy3h_ko1GjmwKeng/exec");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#1d2433; --sub:#5f6b7d; --line:#e1e6ee;
+    --pri:#2a5bd7; --pri-soft:#e8eefc; --warn:#b4541a; --warn-soft:#fdf1e7; --ok:#1d7a4d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.5}
+  header{background:var(--ink);color:#fff;padding:22px 16px 0}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{margin:0;font-size:21px;font-weight:700}
+  header p{margin:4px 0 16px;color:#b9c3d4;font-size:14px}
+  .tabs{display:flex;gap:4px}
+  .tab{flex:1;padding:12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#b9c3d4;
+    font:inherit;font-weight:600;cursor:pointer}
+  .tab.on{background:var(--bg);color:var(--ink)}
+  main{padding:18px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  label.lb{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+  label.lb:first-child{margin-top:0}
+  .req{color:#d33}
+  input[type=text],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
+    font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pri-soft);border-color:var(--pri)}
+  textarea{min-height:110px;resize:vertical}
+  .dev-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .dev-head b{font-size:16px}
+  .x{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;padding:4px 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  .notice{background:var(--warn-soft);color:var(--warn);border-radius:9px;padding:11px 12px;font-size:14px;font-weight:500}
+  .photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .ph{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .ph img{width:100%;height:100%;object-fit:cover}
+  .ph button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1}
+  .file-btn{display:inline-block;border:1px dashed #b7c2d3;border-radius:9px;padding:9px 14px;font-size:14px;color:var(--sub);cursor:pointer;background:#fafbfd}
+  .file-btn input{display:none}
+  .btn{display:block;width:100%;padding:14px;border-radius:11px;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+  .btn.add{background:#fff;border:1px dashed var(--pri);color:var(--pri);margin-bottom:14px}
+  .btn.go{background:var(--pri);color:#fff}
+  .btn:disabled{opacity:.55;cursor:default}
+  .msg{border-radius:11px;padding:14px;margin-bottom:14px;font-weight:600}
+  .msg.ok{background:#e6f4ec;color:var(--ok)}
+  .msg.err{background:#fdeaea;color:#b42323}
+  .tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tools select{width:auto;flex:0 0 auto}
+  .tools input{flex:1 1 180px}
+  .count{color:var(--sub);font-size:14px;margin-bottom:10px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .item .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+  .badge{font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--pri-soft);color:var(--pri)}
+  .badge.s{background:#eef0f3;color:#3b4555}
+  .loc{font-weight:700}
+  .detail{white-space:pre-wrap;word-break:break-word;margin:4px 0 8px}
+  .meta{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+  .meta button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font:inherit;font-size:13px;cursor:pointer;color:var(--pri)}
+  .act{margin-left:auto;border:0;border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .act.ok{background:var(--ok);color:#fff}
+  .act.back{background:#eef0f3;color:#3b4555}
+  .act:disabled{opacity:.5;cursor:default}
+  .item.is-done{opacity:.92}
+  .doneat{color:var(--ok);font-weight:600}
+  .empty{text-align:center;color:var(--sub);padding:40px 0}
+  .modal{position:fixed;inset:0;background:rgba(10,14,22,.85);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10;padding:16px}
+  .modal.on{display:flex}
+  .modal img{max-width:100%;max-height:80vh;border-radius:8px;background:#222}
+  .modal .nav{margin-top:12px;display:flex;gap:10px;color:#fff;align-items:center}
+  .modal .nav button{border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding-top:40px">
-<p>정보기기 수리 접수 페이지로 이동 중입니다…</p>
-<p><a href="https://script.google.com/macros/s/AKfycbwQIBM73kmS3s4eDiF_zzo4s0_PDygxAAQ6UQU6TLVI96g7ctSnLPJy3h_ko1GjmwKeng/exec">이동하지 않으면 여기를 누르세요</a></p>
+<body>
+<header>
+  <div class="wrap">
+    <h1>정보기기 수리 접수</h1>
+    <p>영신초등학교 · 2월 중 수리업체 방문 때 함께 점검합니다</p>
+    <div class="tabs">
+      <button class="tab on" data-tab="form">수리 신청</button>
+      <button class="tab" data-tab="list">접수 현황 <span id="tabCount"></span></button>
+      <button class="tab" data-tab="done">조치 완료 <span id="doneCount"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 신청 -->
+  <section id="formView">
+    <div id="formMsg"></div>
+    <div class="card">
+      <label class="lb" for="name">신청인 <span class="req">*</span></label>
+      <input type="text" id="name" maxlength="30" placeholder="이름">
+    </div>
+    <div id="devices"></div>
+    <button class="btn add" id="addBtn">+ 기기 추가</button>
+    <button class="btn go" id="submitBtn">접수하기</button>
+  </section>
+
+  <!-- 현황 -->
+  <section id="listView" class="hidden">
+    <div class="tools">
+      <select id="fType"><option value="">전체 기기</option></select>
+      <select id="fSort"><option value="new">최신순</option><option value="loc">설치위치순</option></select>
+      <input type="text" id="fText" placeholder="이름·위치·내용 검색">
+    </div>
+    <div class="count" id="listCount"></div>
+    <div id="list"><div class="empty">불러오는 중…</div></div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <img id="mImg" alt="첨부 사진">
+  <div class="nav">
+    <button id="mPrev">이전</button><span id="mPos"></span><button id="mNext">다음</button>
+    <button id="mClose">닫기</button>
+  </div>
+</div>
+
+<script>
+const TYPES = ['데스크탑','노트북','모니터','프린터','기타 정보기기'];
+const SYMPTOMS = ['전원 안 켜짐','느림·멈춤','부팅·윈도우 오류','화면 이상','키보드·마우스',
+  '인터넷·네트워크','소리','인쇄 불량','프로그램 설치·오류','기타'];
+const MAX_DEVICES = 10, MAX_PHOTOS = 3;
+const API = 'https://script.google.com/macros/s/AKfycbwQIBM73kmS3s4eDiF_zzo4s0_PDygxAAQ6UQU6TLVI96g7ctSnLPJy3h_ko1GjmwKeng/exec';
+
+/* 서버(Apps Script) 호출 — 구글 로그인 정보를 보내지 않아 계정 상태와 무관하게 동작 */
+async function apiGet(params){
+  const r = await fetch(API + '?' + new URLSearchParams(params));
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || '서버 오류');
+  return j.data;
+}
+async function apiPost(body){
+  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || '서버 오류');
+  return j.data;
+}
+
+let devices = [];
+let listData = [];
+let mode = 'list';
+let uid = 0;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function newDevice(){ return {id:++uid, type:'', location:'', symptom:'', detail:'', photos:[]}; }
+
+/* ---------- 신청 양식 ---------- */
+function renderDevices(){
+  const box = $('#devices');
+  box.innerHTML = devices.map((d,i) => `
+    <div class="card" data-id="${d.id}">
+      <div class="dev-head"><b>기기 ${i+1}</b>${devices.length>1?`<button class="x" data-act="del">삭제</button>`:''}</div>
+      <label class="lb">기기 종류 <span class="req">*</span></label>
+      <div class="chips">${TYPES.map(t=>`<button class="chip ${d.type===t?'on':''}" data-act="type" data-v="${t}">${t}</button>`).join('')}</div>
+      ${d.type==='노트북'
+        ? `<label class="lb">설치위치</label><div class="notice">노트북은 수리 일정에 맞춰 정보자료실로 제출해 주세요.</div>`
+        : `<label class="lb">설치위치 <span class="req">*</span></label>
+           <input type="text" data-f="location" maxlength="60" value="${esc(d.location)}" placeholder="예: 6-2 교실, 3층 미술실, 4층 놀이학습실">`}
+      <label class="lb">증상 분류 <span class="req">*</span></label>
+      <select data-f="symptom">
+        <option value="">선택하세요</option>
+        ${SYMPTOMS.map(s=>`<option ${d.symptom===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <label class="lb">고장 내용 <span class="req">*</span></label>
+      <textarea data-f="detail" maxlength="2000" placeholder="${d.type==='기타 정보기기'?'어떤 기기인지와 증상을 자세히 적어 주세요.':'언제부터, 어떤 상황에서, 어떤 증상이 나타나는지 자세히 적어 주세요.'}">${esc(d.detail)}</textarea>
+      <label class="lb">사진 첨부 (선택, ${MAX_PHOTOS}장까지)</label>
+      ${d.photos.length<MAX_PHOTOS?`<label class="file-btn">📷 사진 선택<input type="file" accept="image/*" multiple data-act="photo"></label>`:''}
+      <div class="photos">${d.photos.map((p,k)=>`<div class="ph"><img src="data:image/jpeg;base64,${p}"><button data-act="rmphoto" data-k="${k}">×</button></div>`).join('')}</div>
+    </div>`).join('');
+  $('#addBtn').classList.toggle('hidden', devices.length>=MAX_DEVICES);
+  $('#submitBtn').textContent = devices.length>1 ? `접수하기 (${devices.length}대)` : '접수하기';
+}
+
+function findDev(el){ const c = el.closest('[data-id]'); return c && devices.find(d=>d.id==c.dataset.id); }
+
+$('#devices').addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const d = findDev(b); if(!d) return;
+  const act = b.dataset.act;
+  if(act==='type'){ d.type = b.dataset.v; renderDevices(); }
+  else if(act==='del'){ devices = devices.filter(x=>x!==d); renderDevices(); }
+  else if(act==='rmphoto'){ d.photos.splice(+b.dataset.k,1); renderDevices(); }
+});
+$('#devices').addEventListener('input', e=>{
+  const f = e.target.dataset.f; if(!f) return;
+  const d = findDev(e.target); if(d) d[f] = e.target.value;
+});
+$('#devices').addEventListener('change', async e=>{
+  if(e.target.dataset.act!=='photo') return;
+  const d = findDev(e.target); if(!d) return;
+  const files = [...e.target.files].slice(0, MAX_PHOTOS - d.photos.length);
+  for(const f of files){
+    try{ d.photos.push(await shrink(f)); }catch(err){ alert('사진을 읽지 못했습니다: '+f.name); }
+  }
+  renderDevices();
+});
+
+/* 사진을 1600px JPEG로 줄여서 전송 */
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{
+      const max = 1600, r = Math.min(1, max/Math.max(img.width,img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg',0.82).split(',')[1]);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+
+$('#addBtn').onclick = ()=>{ devices.push(newDevice()); renderDevices();
+  document.querySelector('#devices .card:last-child').scrollIntoView({behavior:'smooth',block:'start'}); };
+
+function showMsg(type, text){
+  $('#formMsg').innerHTML = `<div class="msg ${type}">${esc(text)}</div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('#submitBtn').onclick = ()=>{
+  const name = $('#name').value.trim();
+  if(!name) return showMsg('err','신청인 이름을 입력해 주세요.');
+  for(let i=0;i<devices.length;i++){
+    const d = devices[i], n=i+1;
+    if(!d.type) return showMsg('err',`기기 ${n}의 종류를 선택해 주세요.`);
+    if(d.type!=='노트북' && !d.location.trim()) return showMsg('err',`기기 ${n}의 설치위치를 입력해 주세요.`);
+    if(!d.symptom) return showMsg('err',`기기 ${n}의 증상 분류를 선택해 주세요.`);
+    if(!d.detail.trim()) return showMsg('err',`기기 ${n}의 고장 내용을 입력해 주세요.`);
+  }
+  const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = '접수 중…';
+  const payload = {name, devices: devices.map(d=>({type:d.type, location:d.location, symptom:d.symptom, detail:d.detail, photos:d.photos}))};
+  apiPost({action:'submit', data: payload})
+    .then(r=>{
+      devices = [newDevice()]; $('#name').value=''; btn.disabled=false; renderDevices();
+      showMsg('ok', `접수되었습니다. (접수번호 ${r.no}, ${r.count}대)`);
+      loadList();
+    })
+    .catch(err=>{
+      btn.disabled=false; renderDevices();
+      showMsg('err', (err && err.message) || '접수 중 오류가 났습니다. 다시 시도해 주세요.');
+    });
+};
+
+/* ---------- 접수 현황 ---------- */
+TYPES.forEach(t=>{ const o=document.createElement('option'); o.textContent=t; $('#fType').appendChild(o); });
+
+function loadList(){
+  apiGet({action:'list'})
+    .then(rows=>{ listData = rows; updateCounts(); renderList(); })
+    .catch(()=>{ $('#list').innerHTML='<div class="empty">목록을 불러오지 못했습니다.</div>'; });
+}
+
+function updateCounts(){
+  const d = listData.filter(r=>r.done).length;
+  $('#tabCount').textContent = `(${listData.length-d})`;
+  $('#doneCount').textContent = `(${d})`;
+}
+
+function renderList(){
+  const ft = $('#fType').value, q = $('#fText').value.trim().toLowerCase();
+  let rows = listData.filter(r => (mode==='done' ? r.done : !r.done) && (!ft || r.type===ft) &&
+    (!q || [r.name,r.location,r.detail,r.symptom,r.no].join(' ').toLowerCase().includes(q)));
+  if($('#fSort').value==='loc') rows = rows.slice().sort((a,b)=>a.location.localeCompare(b.location,'ko',{numeric:true}));
+  $('#listCount').textContent = `총 ${rows.length}건`;
+  $('#list').innerHTML = rows.length ? rows.map(r=>`
+    <div class="item ${r.done?'is-done':''}">
+      <div class="top"><span class="badge">${esc(r.type)}</span><span class="badge s">${esc(r.symptom)}</span><span class="loc">${esc(r.location)}</span></div>
+      <div class="detail">${esc(r.detail)}</div>
+      <div class="meta"><span>${esc(r.name)}</span><span>${esc(r.date)}</span><span>No. ${esc(r.no)}</span>
+        ${r.photos.length?`<button data-photos="${esc(r.photos.join(','))}">사진 ${r.photos.length}장</button>`:''}
+        ${r.done?`<span class="doneat">조치완료 ${esc(r.doneAt)}</span>`:''}
+        ${r.done?`<button class="act back" data-done="0" data-no="${esc(r.no)}">되돌리기</button>`
+                :`<button class="act ok" data-done="1" data-no="${esc(r.no)}">조치완료</button>`}</div>
+    </div>`).join('') : `<div class="empty">${mode==='done'?'조치 완료된 내역이 없습니다.':'접수 내역이 없습니다.'}</div>`;
+}
+['#fType','#fSort'].forEach(s=>$(s).addEventListener('change',renderList));
+$('#fText').addEventListener('input',renderList);
+
+/* 조치완료 / 되돌리기 */
+$('#list').addEventListener('click', e=>{
+  const b = e.target.closest('[data-done]'); if(!b) return;
+  const no = b.dataset.no, done = b.dataset.done==='1';
+  b.disabled = true; b.textContent = '처리 중…';
+  apiPost({action:'setDone', no, done})
+    .then(r=>{
+      const row = listData.find(x=>x.no===r.no);
+      if(row){ row.done = r.done; row.doneAt = r.doneAt; }
+      updateCounts(); renderList();
+    })
+    .catch(err=>{ alert((err&&err.message)||'처리하지 못했습니다.'); loadList(); });
+});
+
+/* 사진 보기 */
+let mList=[], mIdx=0;
+const cache = {};
+$('#list').addEventListener('click', e=>{
+  const b = e.target.closest('[data-photos]'); if(!b) return;
+  mList = b.dataset.photos.split(','); mIdx = 0; $('#modal').classList.add('on'); showPhoto();
+});
+function showPhoto(){
+  const id = mList[mIdx];
+  $('#mPos').textContent = `${mIdx+1} / ${mList.length}`;
+  $('#mPrev').disabled = mIdx===0; $('#mNext').disabled = mIdx===mList.length-1;
+  if(cache[id]){ $('#mImg').src = cache[id]; return; }
+  $('#mImg').removeAttribute('src');
+  apiGet({action:'photo', id})
+    .then(src=>{ cache[id]=src; if(mList[mIdx]===id) $('#mImg').src=src; })
+    .catch(()=>alert('사진을 불러오지 못했습니다.'));
+}
+$('#mPrev').onclick=()=>{ if(mIdx>0){mIdx--;showPhoto();} };
+$('#mNext').onclick=()=>{ if(mIdx<mList.length-1){mIdx++;showPhoto();} };
+$('#mClose').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') $('#modal').classList.remove('on'); });
+
+/* 탭 */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  $('#formView').classList.toggle('hidden', t.dataset.tab!=='form');
+  $('#listView').classList.toggle('hidden', t.dataset.tab==='form');
+  if(t.dataset.tab!=='form'){ mode = t.dataset.tab; renderList(); loadList(); }
+});
+
+devices = [newDevice()];
+renderDevices();
+loadList();
+</script>
 </body>
 </html>
