@@ -58,7 +58,10 @@
   .item .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
   .badge{font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--pri-soft);color:var(--pri)}
   .badge.s{background:#eef0f3;color:#3b4555}
-  .loc{font-weight:700}
+  .item .top.info{gap:0;margin-bottom:10px;font-size:19px;font-weight:700;line-height:1.45}
+  .info span{padding:0 12px;border-left:2px solid var(--line);overflow-wrap:anywhere;min-width:0}
+  .info span:first-child{padding-left:0;border-left:0}
+  .info .t{color:var(--pri)}
   .detail{white-space:pre-wrap;word-break:break-word;margin:4px 0 8px}
   .meta{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
   .meta button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font:inherit;font-size:13px;cursor:pointer;color:var(--pri)}
@@ -294,11 +297,11 @@ function renderList(){
   $('#listCount').textContent = `총 ${rows.length}건`;
   $('#list').innerHTML = rows.length ? rows.map(r=>`
     <div class="item ${r.done?'is-done':''}">
-      <div class="top"><span class="badge">${esc(r.type)}</span><span class="badge s">${esc(r.symptom)}</span><span class="loc">${esc(r.location)}</span></div>
+      <div class="top info"><span>${esc(r.name)}</span><span class="t">${esc(r.type)}</span><span>${esc(r.location)}</span><span>${esc(r.symptom)}</span></div>
       <div class="detail">${esc(r.detail)}</div>
-      <div class="meta"><span>${esc(r.name)}</span><span>${esc(r.date)}</span><span>No. ${esc(r.no)}</span>
+      <div class="meta"><span>${esc(String(r.date).slice(0,10))}</span><span>No. ${esc(r.no)}</span>
         ${r.photos.length?`<button data-photos="${esc(r.photos.join(','))}">사진 ${r.photos.length}장</button>`:''}
-        ${r.done?`<span class="doneat">조치완료 ${esc(r.doneAt)}</span>`:''}
+        ${r.done?`<span class="doneat">조치완료 ${esc(String(r.doneAt).slice(0,10))}</span>`:''}
         ${r.done?`<button class="act back" data-done="0" data-no="${esc(r.no)}">되돌리기</button>`
                 :`<button class="act ok" data-done="1" data-no="${esc(r.no)}">조치완료</button>`}
         <button class="del" data-del="${esc(r.no)}">삭제</button></div>
